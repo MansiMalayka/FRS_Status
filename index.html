@@ -51,8 +51,9 @@ td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}tbody t
 <aside><div class="logo"><b><svg width="24" height="24"><use href="#face"/></svg></b><span>FRS Monitor<small>CPP · JSW Dolvi Works</small></span></div>
 <nav><button data-v="dash" class="on">▦ Dashboard</button><button data-v="hist">⟲ History</button><button data-v="rep">⇩ Monthly Reports</button></nav></aside>
 <main>
-<section id="dash"><div class="hero"><div><h1>FRS Device Monitoring</h1><div class="sub">Face Recognition System · Captive Power Plant · JSW Steel, Dolvi Works</div><div style="margin-top:16px;max-width:430px"><div id="wkl" style="font-size:13px"></div><div class="prog"><i id="wkp"></i></div></div></div><div class="scan"><svg><use href="#face"/></svg><i></i></div></div>
+<section id="dash"><div class="hero"><div><h1>FRS Device Monitoring</h1><div class="sub">Face Recognition System · Captive Power Plant · JSW Steel, Dolvi Works</div><button class="btn s" id="lg" style="float:right;background:#fff;color:var(--navy);margin-left:8px">Owner login</button><div id="role" class="b" style="margin-top:10px;background:rgba(255,255,255,.22);color:#fff"></div><div style="margin-top:16px;max-width:430px"><div id="wkl" style="font-size:13px"></div><div class="prog"><i id="wkp"></i></div></div></div><div class="scan"><svg><use href="#face"/></svg><i></i></div></div>
 <div class="cards" id="cards"></div>
+<div id="seed"></div>
 <div class="weeks" id="wks"></div>
 <div class="bar"><input id="q" type="search" placeholder="Search location…" style="min-width:230px"><div class="chips" id="chips"></div></div>
 <div class="tw"><table><thead><tr><th>#</th><th>Device Location</th><th>Display</th><th>Magnet</th><th>Push Button</th><th>Status</th><th>Remarks</th><th>Last Inspected</th><th>This Week</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></section>
@@ -74,18 +75,27 @@ td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}tbody t
 <label>Remarks / pending action / rectification details</label><textarea id="fr" rows="3"></textarea>
 <label>Rectification status</label><select id="fx"><option>Not Required</option><option>Pending</option><option>Under Observation</option><option>Rectified</option></select>
 <div class="bar" style="margin:16px 0 0;justify-content:flex-end"><button class="btn o" id="cx">Cancel</button><button class="btn" id="sv">Save inspection</button></div></div></div>
+<div class="modal" id="lm"><div class="box" style="width:360px"><h3 style="margin:0;color:var(--navy)">Owner login</h3><label>Email</label><input id="le" type="email" autocomplete="username"><label>Password</label><input id="lp" type="password" autocomplete="current-password"><div id="lerr" class="tag" style="color:var(--r);margin-top:8px"></div><div class="bar" style="margin:14px 0 0;justify-content:flex-end"><button class="btn o" id="lc">Cancel</button><button class="btn" id="ls">Sign in</button></div></div></div>
 <div id="toast"></div>
-<script>
-const SEED=[{"n": 1, "loc": "DCS Panel Room", "tag": "CPP / FRS / DCS Panel Room / 01", "d": "Operational", "m": "Operational", "p": "Operational", "rem": ""}, {"n": 2, "loc": "Charger Room", "tag": "CPP / FRS / Charger Room / 02", "d": "Operational", "m": "Operational", "p": "Operational", "rem": ""}, {"n": 3, "loc": "4 MTR Panel Room", "tag": "CPP / FRS / 4 MTR Panel Room / 03", "d": "Operational", "m": "Operational", "p": "Operational", "rem": "Rework"}, {"n": 4, "loc": "10 MTR Battery Room", "tag": "CPP / FRS / 10 MTR Battery Room / 04", "d": "No Display", "m": "Operational", "p": "Operational", "rem": "No display - given to Mantra for rectification"}, {"n": 5, "loc": "0 MTR Cable Cellar", "tag": "CPP / FRS / 0 MTR Cable Cellar / 05", "d": "Device not there", "m": "Not Installed", "p": "Operational", "rem": "Device to be Installed ( Fire Door ) | Rework"}, {"n": 6, "loc": "GIS", "tag": "CPP / FRS / GIS / 06", "d": "Operational", "m": "Operational", "p": "Operational", "rem": "Adapter Fault ( Fire Door ) - Replacement | Mantra issue material issue"}, {"n": 7, "loc": "PMCC-1 CPP1", "tag": "CPP / FRS / PMCC-1 CPP1 / 07", "d": "Operational", "m": "Operational", "p": "Operational", "rem": "Mantra issue"}, {"n": 8, "loc": "PMCC-1 2nd Door", "tag": "CPP / FRS / PMCC-1 2nd Door / 08", "d": "Not Responding", "m": "Operational", "p": "Operational", "rem": "Display not working - Replacement | Mantra issue"}, {"n": 9, "loc": "PMCC-1 Cable Cellar", "tag": "CPP / FRS / PMCC-1 Cable Cellar / 09", "d": "Operational", "m": "Operational", "p": "Operational", "rem": ""}, {"n": 10, "loc": "PMCC-2 CPP1", "tag": "CPP / FRS / PMCC-2 CPP1 / 10", "d": "Operational", "m": "Not working", "p": "Operational", "rem": "Because of water magnet getting damaged. | Mantra issue material isue"}, {"n": 11, "loc": "WTS Cable Cellar", "tag": "CPP / FRS / WTS Cable Cellar / 11", "d": "Operational", "m": "Operational", "p": "Not Operational", "rem": "Push Button Issue ( Fire Door ) - Replacement | Mantra issue material issue"}, {"n": 12, "loc": "WTS Panel Room", "tag": "CPP / FRS / WTS Panel Room / 12", "d": "Operational", "m": "Operational", "p": "Operational", "rem": ""}, {"n": 13, "loc": "WTS Transformer", "tag": "CPP / FRS / WTS Transformer / 13", "d": "Operational", "m": "Operational", "p": "Operational", "rem": "Mantra issue"}, {"n": 14, "loc": "LBSS Panel Room", "tag": "CPP / FRS / LBSS Panel Room / 14", "d": "Disconnected", "m": "Not Installed", "p": "Operational", "rem": "Device Not Installed ( Fire Door ) | Rework"}, {"n": 15, "loc": "LBSS Cable Cellar", "tag": "CPP / FRS / LBSS Cable Cellar / 15", "d": "Disconnected", "m": "Not Installed", "p": "Operational", "rem": "Device Not Installed ( Fire Door ) | Rework"}, {"n": 16, "loc": "DG Room", "tag": "CPP / FRS / DG Room / 16", "d": "Disconnected", "m": "Not Installed", "p": "Operational", "rem": "Device Not Installed ( Fire Door ) | Rework"}, {"n": 17, "loc": "Fire MCC CPP1", "tag": "CPP / FRS / Fire MCC CPP1 / 17", "d": "No Display", "m": "Operational", "p": "Operational", "rem": "Display's magnetic pin defective | No display - given to Mantra for rectification"}, {"n": 18, "loc": "10.5 MTR Cable Cellar", "tag": "CPP / FRS / 10.5 MTR Cable Cellar / 18", "d": "Operational", "m": "Operational", "p": "Operational", "rem": ""}, {"n": 19, "loc": "CL Plant CPP-1", "tag": "CPP / FRS / CL Plant CPP-1 / 20", "d": "No Display", "m": "Operational", "p": "Operational", "rem": "Monsoon protection to be done | No display - given to Mantra for rectification"}, {"n": 20, "loc": "CL Plant CPP-3", "tag": "CPP / FRS / CL Plant CPP-3 / 21", "d": "No Display", "m": "Alignment Issue", "p": "Operational", "rem": "User to be added | No display - given to Mantra for rectification"}, {"n": 21, "loc": "CPP-1 Control Room TG Side", "tag": "CPP / FRS / CPP-1 Control Room TG Side / 22", "d": "Operational", "m": "Operational", "p": "Not working", "rem": "User to be added."}, {"n": 22, "loc": "CPP-1 Control Room Conf Side", "tag": "CPP / FRS / CPP-1 Control Room Conf Side / 23", "d": "Operational", "m": "Operational", "p": "Operational", "rem": "User to be added."}, {"n": 23, "loc": "CPP-3 10.5 MTR Cable Cellar Emergency Exit", "tag": "CPP / FRS / CPP-3 10.5 MTR Cable Cellar Emergency Exit / 24", "d": "Operational", "m": "Operational", "p": "Operational", "rem": ""}, {"n": 24, "loc": "CPP-3 4.5 HT Panel Room Stair Side", "tag": "CPP / FRS / CPP-3 4.5 HT Panel Room Stair Side / 25", "d": "Operational", "m": "Alignment Issue", "p": "Operational", "rem": "Magnet plate to be properly fixed."}, {"n": 25, "loc": "CPP-3 4.5 HT Panel Room TG Stair Side", "tag": "CPP / FRS / CPP-3 4.5 HT Panel Room TG Stair Side / 26", "d": "Operational", "m": "Operational", "p": "Operational", "rem": "Mantra issue"}, {"n": 26, "loc": "CPP-3 13 MTR DCS Emergency Gate", "tag": "CPP / FRS / CPP-3 13 MTR DCS Emergency Gate / 27", "d": "Operational", "m": "Operational", "p": "Operational", "rem": ""}, {"n": 27, "loc": "CPP-3 DCS UPS Battery Room", "tag": "CPP / FRS / CPP-3 DCS UPS Battery Room / 28", "d": "No Display", "m": "Operational", "p": "Operational", "rem": "No display - given to Mantra for rectification"}];
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,setDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+/* ====== STEP 1: PASTE YOUR FIREBASE WEB-APP CONFIG HERE (Firebase console > Project settings > Your apps) ====== */
+const FIREBASE_CONFIG={apiKey: "AIzaSyCg97-8pYaEt9VgxPpV1prGCdek_2UEKeo",
+  authDomain: "frs-monitor.firebaseapp.com",
+  projectId: "frs-monitor",
+  storageBucket: "frs-monitor.firebasestorage.app",
+  messagingSenderId: "788064799740",
+  appId: "1:788064799740:web:c634157beff33326398079"};
+/* ========================================================================================================= */
+const SEED=/*SEED*/[];
 const OPT={d:["Operational","No Display","Touch Not Working","Not Operational","Not Responding","Disconnected","Device not there","Not Installed"],m:["Operational","Not working","Alignment Issue","Magnetic Pin Defective","Not Installed"],p:["Operational","Not working","Not Operational","Not Installed"]};
 const KEY="frs_records_v2",$=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const DEV=SEED,byN=Object.fromEntries(DEV.map(d=>[d.n,d]));
 const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const iso=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-let R=[],mem=null;
-try{R=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){R=null}
-if(!R){const t=iso(),now=new Date().toISOString();R=DEV.map(d=>({id:"r"+d.n+"_"+t,n:d.n,date:t,d:d.d,m:d.m,p:d.p,rem:d.rem,rect:(d.d+d.m+d.p).split("Operational").join("")===""?"Not Required":"Pending",upd:now}));persist()}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
+let R=[],DB=null,OWNER=false,loaded=false,app,fdb,auth;
 const ok=r=>r.d==="Operational"&&r.m==="Operational"&&r.p==="Operational";
 const cls=v=>v==="Operational"?"g":(/Not Installed|not there|Disconnected|No Display/.test(v)?"a":"r");
 const bd=v=>`<span class="b ${cls(v)}">${esc(v)}</span>`;
@@ -103,16 +113,17 @@ function render(){const L=latest(),rows=DEV.map(d=>({d,r:L[d.n]})).filter(x=>x.r
  $("#wks").innerHTML="<span>Inspection week</span>"+WK.map((w,i)=>`<button class="chip ${i===wi?"on":""}" data-w="${i}">${w.l}${i?"":" · This week"}</button>`).join("");
  $("#chips").innerHTML=Object.entries(F).map(([k,v])=>`<button class="chip ${k===flt?"on":""}" data-f="${k}">${v[0]}</button>`).join("");
  const q=$("#q").value.toLowerCase(),f=rows.filter(x=>F[flt][1](x.r)&&(x.d.loc+x.d.tag).toLowerCase().includes(q));
- $("#tb").innerHTML=f.length?f.map(({d,r})=>`<tr class="${ok(r)?"":"att"}"><td>${d.n}</td><td><div style="display:flex;align-items:center"><svg class="fi ${ok(r)?"g":"r"}"><use href="#face"/></svg><div><b>${esc(d.loc)}</b><div class="tag">${esc(d.tag)}</div></div></div></td><td>${bd(r.d)}</td><td>${bd(r.m)}</td><td>${bd(r.p)}</td><td>${ov(r)}${r.rect==="Pending"?'<div class="tag" style="color:var(--a)">Rectification pending</div>':""}</td><td class="rem">${esc(r.rem)}</td><td>${r.date.split("-").reverse().join("-")}</td><td>${inWeek(d.n)?'<span class="b g">✓ Done</span>':'<span class="b a">Due</span>'}</td><td style="white-space:nowrap"><button class="btn s" data-i="${d.n}">Inspect</button> <button class="btn s o" data-h="${d.n}">History</button></td></tr>`).join(""):'<tr><td colspan="10" class="empty">No devices match</td></tr>'}
+ $("#tb").innerHTML=f.length?f.map(({d,r})=>`<tr class="${ok(r)?"":"att"}"><td>${d.n}</td><td><div style="display:flex;align-items:center"><svg class="fi ${ok(r)?"g":"r"}"><use href="#face"/></svg><div><b>${esc(d.loc)}</b><div class="tag">${esc(d.tag)}</div></div></div></td><td>${bd(r.d)}</td><td>${bd(r.m)}</td><td>${bd(r.p)}</td><td>${ov(r)}${r.rect==="Pending"?'<div class="tag" style="color:var(--a)">Rectification pending</div>':""}</td><td class="rem">${esc(r.rem)}</td><td>${r.date.split("-").reverse().join("-")}</td><td>${inWeek(d.n)?'<span class="b g">✓ Done</span>':'<span class="b a">Due</span>'}</td><td style="white-space:nowrap">${OWNER?`<button class="btn s" data-i="${d.n}">Inspect</button> `:""}<button class="btn s o" data-h="${d.n}">History</button></td></tr>`).join(""):'<tr><td colspan="10" class="empty">'+(!DB?"Firebase not connected – follow the setup guide":!loaded?"Loading…":"No devices match")+'</td></tr>'}
 let cur=null;
-function open(n){cur=n;const d=byN[n],r=latest()[n];$("#mt").textContent=d.loc;$("#mg").textContent=d.tag;{const w=WK[wi],t=iso();$("#fd").value=t>=w.s&&t<=w.e?t:w.e}
+function open(n){if(!OWNER)return;cur=n;const d=byN[n],r=latest()[n];$("#mt").textContent=d.loc;$("#mg").textContent=d.tag;{const w=WK[wi],t=iso();$("#fd").value=t>=w.s&&t<=w.e?t:w.e}
  const fill=(id,o,v)=>$(id).innerHTML=(o.includes(v)?o:[...o,v]).map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
  fill("#fdi",OPT.d,r.d);fill("#fm",OPT.m,r.m);fill("#fp",OPT.p,r.p);$("#fr").value=r.rem;$("#fx").value=r.rect;$("#md").classList.add("on")}
-function save(){const date=$("#fd").value;if(!date)return toast("Select inspection date");
+async function save(){if(!OWNER)return toast("View only – only the owner can edit");const date=$("#fd").value;if(!date)return toast("Select inspection date");
  const rec={n:cur,date,d:$("#fdi").value,m:$("#fm").value,p:$("#fp").value,rem:$("#fr").value.trim(),rect:$("#fx").value,upd:new Date().toISOString()};
  if(ok(rec)&&rec.rect==="Pending")rec.rect="Not Required";
- const i=R.findIndex(r=>r.n===cur&&r.date===date);rec.id=i>=0?R[i].id:"r"+cur+"_"+date+"_"+Date.now();
- if(i>=0)R[i]=rec;else R.push(rec);persist();$("#md").classList.remove("on");render();hist();rep();toast("Inspection saved")}
+ const ex=R.find(r=>r.n===cur&&r.date===date);rec.id=ex?ex.id:"r"+cur+"_"+date+"_"+Date.now();
+ try{await setDoc(doc(fdb,"records",rec.id),rec)}catch(e){return toast("Could not save – only the owner can edit")}
+ const i=R.findIndex(r=>r.id===rec.id);if(i>=0)R[i]=rec;else R.push(rec);$("#md").classList.remove("on");all();toast("Inspection saved")}
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)}
 function hist(){const v=$("#hd").value||"all";$("#hd").innerHTML='<option value="all">All devices</option>'+DEV.map(d=>`<option value="${d.n}">${d.n}. ${esc(d.loc)}</option>`).join("");$("#hd").value=v;
  const L=R.filter(r=>v==="all"||r.n==v).sort((a,b)=>-cmp(a,b));
@@ -127,7 +138,7 @@ async function dl(kind){const rows=repRows();if(!rows.length)return toast("No re
  const name=`FRS_Monthly_Report_${MON[+$("#mm").value]}_${$("#yy").value}.`+kind;let data;
  if(kind==="xlsx"){const ws=XLSX.utils.json_to_sheet(rows);ws["!cols"]=[6,42,14,18,18,18,16,48,18,16].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Inspections");data=XLSX.write(wb,{bookType:"xlsx",type:"array"})}
  else{const h=Object.keys(rows[0]),q=v=>'"'+String(v).replace(/"/g,'""')+'"';data="\ufeff"+[h.map(q).join(","),...rows.map(o=>h.map(k=>q(o[k])).join(","))].join("\r\n")}
- try{const d=await claude.use("downloads");if(!d)return toast("Download not available in this view");await d.save({filename:name,data});toast("Report ready: "+name)}catch(e){if(e&&e.code!=="declined")toast("Download failed")}}
+ const blob=new Blob([data],{type:kind==="xlsx"?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast("Report ready: "+name)}
 (function init(){const ys=new Set(R.map(r=>+r.date.slice(0,4)));ys.add(new Date().getFullYear());
  $("#yy").innerHTML=[...ys].sort().map(y=>`<option>${y}</option>`).join("");$("#yy").value=new Date().getFullYear();
  $("#mm").innerHTML=MON.map((m,i)=>`<option value="${i}">${m}</option>`).join("");$("#mm").value=new Date().getMonth();
@@ -137,6 +148,22 @@ async function dl(kind){const rows=repRows();if(!rows.length)return toast("No re
  $("#chips").onclick=e=>{if(e.target.dataset.f){flt=e.target.dataset.f;render()}};
  $("#tb").onclick=e=>{const t=e.target;if(t.dataset.i)open(+t.dataset.i);if(t.dataset.h){$("#hd").value=t.dataset.h;hist();go("hist")}};
  $("#cx").onclick=()=>$("#md").classList.remove("on");$("#sv").onclick=save;$("#xl").onclick=()=>dl("xlsx");$("#cv").onclick=()=>dl("csv");
- render();hist();rep()})();
+
+ $("#lg").onclick=()=>{OWNER?signOut(auth):($("#lerr").textContent="",$("#lm").classList.add("on"))};$("#lc").onclick=()=>$("#lm").classList.remove("on");
+ $("#ls").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("#le").value.trim(),$("#lp").value);$("#lm").classList.remove("on");$("#lp").value="";toast("Logged in as owner")}catch(e){$("#lerr").textContent="Login failed – check email and password"}};
+ $("#seed").onclick=e=>{if(e.target.id==="sd")seedAll()};
+ all();connect()})();
+async function connect(){
+ if(FIREBASE_CONFIG.apiKey.startsWith("PASTE")){loaded=true;all();return}
+ try{app=initializeApp(FIREBASE_CONFIG);fdb=getFirestore(app);auth=getAuth(app);DB=fdb}catch(e){loaded=true;all();return}
+ onAuthStateChanged(auth,u=>{OWNER=!!u;all()});
+ onSnapshot(collection(fdb,"records"),s=>{R=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;all()},()=>{loaded=true;all()});
+ all()}
+async function seedAll(){if(!OWNER)return;const t=iso(),now=new Date().toISOString(),b=writeBatch(fdb);
+ DEV.forEach(d=>{const g=d.d==="Operational"&&d.m==="Operational"&&d.p==="Operational";b.set(doc(fdb,"records","r"+d.n+"_"+t),{n:d.n,date:t,d:d.d,m:d.m,p:d.p,rem:d.rem,rect:g?"Not Required":"Pending",upd:now})});
+ try{await b.commit();toast("Starting data loaded")}catch(e){toast("Could not load – check Firestore rules")}}
+function yrs(){const s=$("#yy"),v=s.value||String(new Date().getFullYear()),ys=new Set(R.map(r=>+r.date.slice(0,4)));ys.add(new Date().getFullYear());s.innerHTML=[...ys].sort().map(y=>`<option>${y}</option>`).join("");s.value=v}
+function all(){yrs();$("#role").textContent=!DB?"⚠ Firebase not connected yet":OWNER?"✎ Owner – you can edit":"👁 View only – only the owner can edit";$("#lg").textContent=OWNER?"Log out":"Owner login";$("#lg").style.display=DB?"":"none";
+ $("#seed").innerHTML=OWNER&&loaded&&DB&&!R.length?'<div class="card" style="margin-bottom:14px;text-align:center">No inspection data in the database yet.<br><button class="btn" id="sd" style="margin-top:10px">Load the 27 starting devices</button></div>':"";render();hist();rep()}
 function go(v){["dash","hist","rep"].forEach(x=>$("#"+x).hidden=x!==v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));if(v==="hist")hist();if(v==="rep")rep()}
 </script></body></html>
