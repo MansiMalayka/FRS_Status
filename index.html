@@ -82,12 +82,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getFirestore,collection,doc,setDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 /* ====== STEP 1: PASTE YOUR FIREBASE WEB-APP CONFIG HERE (Firebase console > Project settings > Your apps) ====== */
-const FIREBASE_CONFIG={apiKey: "AIzaSyCg97-8pYaEt9VgxPpV1prGCdek_2UEKeo",
-  authDomain: "frs-monitor.firebaseapp.com",
-  projectId: "frs-monitor",
-  storageBucket: "frs-monitor.firebasestorage.app",
-  messagingSenderId: "788064799740",
-  appId: "1:788064799740:web:c634157beff33326398079"};
+const FIREBASE_CONFIG={apiKey:"AIzaSyCg97-8pYaEt9VgxPpV1prGCdek_2UEKeo",authDomain:"frs-monitor.firebaseapp.com",projectId:"frs-monitor",storageBucket:"frs-monitor.firebasestorage.app",messagingSenderId:"788064799740",appId:"1:788064799740:web:c634157beff33326398079"};
 /* ========================================================================================================= */
 const SEED=/*SEED*/[];
 const OPT={d:["Operational","No Display","Touch Not Working","Not Operational","Not Responding","Disconnected","Device not there","Not Installed"],m:["Operational","Not working","Alignment Issue","Magnetic Pin Defective","Not Installed"],p:["Operational","Not working","Not Operational","Not Installed"]};
@@ -95,7 +90,7 @@ const KEY="frs_records_v2",$=s=>document.querySelector(s),esc=s=>String(s??"").r
 const DEV=SEED,byN=Object.fromEntries(DEV.map(d=>[d.n,d]));
 const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const iso=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-let R=[],DB=null,OWNER=false,loaded=false,app,fdb,auth;
+let R=[],DB=null,OWNER=false,loaded=false,ERR="",app,fdb,auth;
 const ok=r=>r.d==="Operational"&&r.m==="Operational"&&r.p==="Operational";
 const cls=v=>v==="Operational"?"g":(/Not Installed|not there|Disconnected|No Display/.test(v)?"a":"r");
 const bd=v=>`<span class="b ${cls(v)}">${esc(v)}</span>`;
@@ -113,7 +108,7 @@ function render(){const L=latest(),rows=DEV.map(d=>({d,r:L[d.n]})).filter(x=>x.r
  $("#wks").innerHTML="<span>Inspection week</span>"+WK.map((w,i)=>`<button class="chip ${i===wi?"on":""}" data-w="${i}">${w.l}${i?"":" · This week"}</button>`).join("");
  $("#chips").innerHTML=Object.entries(F).map(([k,v])=>`<button class="chip ${k===flt?"on":""}" data-f="${k}">${v[0]}</button>`).join("");
  const q=$("#q").value.toLowerCase(),f=rows.filter(x=>F[flt][1](x.r)&&(x.d.loc+x.d.tag).toLowerCase().includes(q));
- $("#tb").innerHTML=f.length?f.map(({d,r})=>`<tr class="${ok(r)?"":"att"}"><td>${d.n}</td><td><div style="display:flex;align-items:center"><svg class="fi ${ok(r)?"g":"r"}"><use href="#face"/></svg><div><b>${esc(d.loc)}</b><div class="tag">${esc(d.tag)}</div></div></div></td><td>${bd(r.d)}</td><td>${bd(r.m)}</td><td>${bd(r.p)}</td><td>${ov(r)}${r.rect==="Pending"?'<div class="tag" style="color:var(--a)">Rectification pending</div>':""}</td><td class="rem">${esc(r.rem)}</td><td>${r.date.split("-").reverse().join("-")}</td><td>${inWeek(d.n)?'<span class="b g">✓ Done</span>':'<span class="b a">Due</span>'}</td><td style="white-space:nowrap">${OWNER?`<button class="btn s" data-i="${d.n}">Inspect</button> `:""}<button class="btn s o" data-h="${d.n}">History</button></td></tr>`).join(""):'<tr><td colspan="10" class="empty">'+(!DB?"Firebase not connected – follow the setup guide":!loaded?"Loading…":"No devices match")+'</td></tr>'}
+ $("#tb").innerHTML=f.length?f.map(({d,r})=>`<tr class="${ok(r)?"":"att"}"><td>${d.n}</td><td><div style="display:flex;align-items:center"><svg class="fi ${ok(r)?"g":"r"}"><use href="#face"/></svg><div><b>${esc(d.loc)}</b><div class="tag">${esc(d.tag)}</div></div></div></td><td>${bd(r.d)}</td><td>${bd(r.m)}</td><td>${bd(r.p)}</td><td>${ov(r)}${r.rect==="Pending"?'<div class="tag" style="color:var(--a)">Rectification pending</div>':""}</td><td class="rem">${esc(r.rem)}</td><td>${r.date.split("-").reverse().join("-")}</td><td>${inWeek(d.n)?'<span class="b g">✓ Done</span>':'<span class="b a">Due</span>'}</td><td style="white-space:nowrap">${OWNER?`<button class="btn s" data-i="${d.n}">Inspect</button> `:""}<button class="btn s o" data-h="${d.n}">History</button></td></tr>`).join(""):'<tr><td colspan="10" class="empty">'+(!DB?"Firebase not connected – follow the setup guide":!loaded?"Loading…":ERR?"Cannot read the database ("+ERR+") – check that Firestore is created and the rules are published":!R.length?"No devices in the database yet – tap Owner login, then Load the 27 starting devices":"No devices match")+'</td></tr>'}
 let cur=null;
 function open(n){if(!OWNER)return;cur=n;const d=byN[n],r=latest()[n];$("#mt").textContent=d.loc;$("#mg").textContent=d.tag;{const w=WK[wi],t=iso();$("#fd").value=t>=w.s&&t<=w.e?t:w.e}
  const fill=(id,o,v)=>$(id).innerHTML=(o.includes(v)?o:[...o,v]).map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
@@ -154,10 +149,10 @@ async function dl(kind){const rows=repRows();if(!rows.length)return toast("No re
  $("#seed").onclick=e=>{if(e.target.id==="sd")seedAll()};
  all();connect()})();
 async function connect(){
- if(FIREBASE_CONFIG.apiKey.startsWith("PASTE")){loaded=true;all();return}
+ if(FIREBASE_CONFIG.apiKey.startsWith("AIzaSyCg97-8pYaEt9VgxPpV1prGCdek_2UEKeo")){loaded=true;all();return}
  try{app=initializeApp(FIREBASE_CONFIG);fdb=getFirestore(app);auth=getAuth(app);DB=fdb}catch(e){loaded=true;all();return}
  onAuthStateChanged(auth,u=>{OWNER=!!u;all()});
- onSnapshot(collection(fdb,"records"),s=>{R=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;all()},()=>{loaded=true;all()});
+ onSnapshot(collection(fdb,"records"),s=>{R=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;all()},e=>{loaded=true;ERR=e.code||"error";all()});
  all()}
 async function seedAll(){if(!OWNER)return;const t=iso(),now=new Date().toISOString(),b=writeBatch(fdb);
  DEV.forEach(d=>{const g=d.d==="Operational"&&d.m==="Operational"&&d.p==="Operational";b.set(doc(fdb,"records","r"+d.n+"_"+t),{n:d.n,date:t,d:d.d,m:d.m,p:d.p,rem:d.rem,rect:g?"Not Required":"Pending",upd:now})});
@@ -167,3 +162,6 @@ function all(){yrs();$("#role").textContent=!DB?"⚠ Firebase not connected yet"
  $("#seed").innerHTML=OWNER&&loaded&&DB&&!R.length?'<div class="card" style="margin-bottom:14px;text-align:center">No inspection data in the database yet.<br><button class="btn" id="sd" style="margin-top:10px">Load the 27 starting devices</button></div>':"";render();hist();rep()}
 function go(v){["dash","hist","rep"].forEach(x=>$("#"+x).hidden=x!==v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));if(v==="hist")hist();if(v==="rep")rep()}
 </script></body></html>
+
+
+
